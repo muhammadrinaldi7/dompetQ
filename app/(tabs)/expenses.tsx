@@ -7,30 +7,25 @@ import { ActivityIndicator, Alert, ScrollView, Text, TextInput, TouchableOpacity
 export default function ExpensesScreen() {
   const router = useRouter();
   
-  // State Form
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [categoryId, setCategoryId] = useState<number | null>(null);
-  const [date] = useState(new Date().toISOString().split('T')[0]); // Default hari ini (YYYY-MM-DD)
+  const [walletId, setWalletId] = useState<number | null>(1); // Hardcoded for now
+  const [date] = useState(new Date().toISOString().split('T')[0]);
 
-  // 2. INISIALISASI MUTATION
   const { mutate: addTransaction, isPending } = useAddTransaction();
-  
-  // 1. Ambil Kategori dari Backend
-  const { data: categories=[], isRefetching, isLoading: isLoadingCategories } = useCategories();
+  const { data: categories=[], isLoading: isLoadingCategories } = useCategories();
   
   if(isLoadingCategories){
     return (
       <View className="flex-1 justify-center items-center bg-[#F2F2F7]">
-        <ActivityIndicator color="#FF3B30" />
+        <ActivityIndicator color="#0D9488" />
       </View>
     );
   }
   
-  // 2. Filter kategori berdasarkan tipe (Expense)
   const filteredCategories = categories?.filter(cat => cat.type === 'expense');
   
-  // 3. Fungsi Simpan Transaksi
   const handleSave = async () => {
     if (!title || !amount || !categoryId) {
       Alert.alert('Perhatian', 'Mohon lengkapi semua data transaksi.');
@@ -43,6 +38,7 @@ export default function ExpensesScreen() {
         amount: parseFloat(amount),
         type: 'expense',
         category_id: categoryId,
+        wallet_id: 1, // Hardcoded for now
         transaction_date: date,
       },
       {
@@ -72,41 +68,54 @@ export default function ExpensesScreen() {
       <View className="px-6 pt-6">
 
         {/* --- INPUT GROUP --- */}
-        <View className="bg-white rounded-2xl overflow-hidden mb-6 shadow-sm border border-red-100">
-          <View className="flex-row items-center px-4 py-4 border-b border-gray-100">
-            <Text className="w-24 text-gray-700 font-medium text-base">Judul</Text>
-            <TextInput 
-              placeholder="Misal: Makan Siang"
-              className="flex-1 text-black text-base"
-              value={title}
-              onChangeText={setTitle}
-            />
+        <View className="bg-white rounded-3xl overflow-hidden mb-6 shadow-sm border border-gray-100">
+          <View className="flex-row items-center px-5 py-5 border-b border-gray-50">
+            <View className="w-10 h-10 bg-teal-50 rounded-full justify-center items-center mr-3">
+              <FontAwesome6 name="pen" size={14} color="#0D9488" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-gray-400 text-xs mb-1">Judul Pengeluaran</Text>
+              <TextInput 
+                placeholder="Misal: Makan Siang"
+                placeholderTextColor="#C7C7CC"
+                className="text-gray-800 text-base font-semibold"
+                value={title}
+                onChangeText={setTitle}
+              />
+            </View>
           </View>
-          <View className="flex-row items-center px-4 py-4">
-            <Text className="w-24 text-gray-700 font-medium text-base">Nominal</Text>
-            <TextInput 
-              placeholder="0"
-              keyboardType="numeric"
-              className="flex-1 text-red-600 text-base font-bold"
-              value={amount}
-              onChangeText={setAmount}
-            />
+          <View className="flex-row items-center px-5 py-5">
+            <View className="w-10 h-10 bg-red-50 rounded-full justify-center items-center mr-3">
+              <FontAwesome6 name="rupiah-sign" size={16} color="#dc2626" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-gray-400 text-xs mb-1">Nominal</Text>
+              <TextInput 
+                placeholder="0"
+                placeholderTextColor="#C7C7CC"
+                keyboardType="numeric"
+                className="text-red-600 text-2xl font-bold"
+                value={amount}
+                onChangeText={setAmount}
+              />
+            </View>
           </View>
         </View>
 
         {/* --- PILIH KATEGORI --- */}
-        <Text className="text-gray-500 text-sm font-semibold mb-3 ml-1 uppercase">Kategori Pengeluaran</Text>
+        <Text className="text-gray-800 text-lg font-bold mb-4 ml-1">Kategori</Text>
         <View className="flex-row flex-wrap justify-between">
           {filteredCategories?.map((cat) => (
             <TouchableOpacity 
               key={cat.id}
               onPress={() => setCategoryId(cat.id)}
-              className={`w-[48%] bg-white p-4 rounded-2xl mb-4 items-center shadow-sm border-2 ${categoryId === cat.id ? 'border-red-500' : 'border-transparent'}`}
+              activeOpacity={0.7}
+              className={`w-[48%] bg-white p-5 rounded-3xl mb-4 items-center shadow-sm border-2 ${categoryId === cat.id ? 'border-teal-500' : 'border-transparent'}`}
             >
-              <View className="w-10 h-10 rounded-full items-center justify-center mb-2 bg-red-100">
-                <FontAwesome6 name={(cat.icon || 'circle-question') as any} size={18} color="#dc2626" />
+              <View className={`w-14 h-14 rounded-2xl items-center justify-center mb-3 ${categoryId === cat.id ? 'bg-teal-600' : 'bg-gray-100'}`}>
+                <FontAwesome6 name={(cat.icon || 'circle-question') as any} size={20} color={categoryId === cat.id ? 'white' : '#6B7280'} />
               </View>
-              <Text className={`text-xs font-semibold text-center ${categoryId === cat.id ? 'text-red-600' : 'text-gray-600'}`}>
+              <Text className={`text-sm font-bold text-center ${categoryId === cat.id ? 'text-teal-700' : 'text-gray-500'}`}>
                 {cat.name}
               </Text>
             </TouchableOpacity>
@@ -117,7 +126,8 @@ export default function ExpensesScreen() {
         <TouchableOpacity 
           onPress={handleSave}
           disabled={isPending}
-          className={`w-full py-4 rounded-2xl items-center mt-4 shadow-sm ${isPending ? 'bg-gray-400' : 'bg-red-500'}`}
+          activeOpacity={0.8}
+          className={`w-full py-4 rounded-2xl items-center mt-2 mb-6 ${isPending ? 'bg-gray-400' : 'bg-teal-600'}`}
         >
           {isPending ? (
             <ActivityIndicator color="white" />

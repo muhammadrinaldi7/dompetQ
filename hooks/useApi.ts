@@ -16,6 +16,7 @@ export function useFetch<T>(queryKey: any[], endpoint: string, params?: object) 
     queryKey: [...queryKey, params], 
     queryFn: async () => {
       const response = await axiosClient.get(endpoint, { params });
+      console.log("Response: ", response);
       return response.data.data as T; // Type Casting sesuai generic <T>
     },
   });

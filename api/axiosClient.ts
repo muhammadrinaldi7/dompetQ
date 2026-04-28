@@ -4,8 +4,8 @@ import axios from 'axios';
 // Ingat: Gunakan IP Lokal komputer Anda jika menggunakan backend lokal (misal Laravel)
 // Ponsel tidak bisa membaca localhost[cite: 38, 39].
 const axiosClient = axios.create({
-  baseURL: 'http://192.168.0.104:8000/api',
-  // baseURL: 'https://rndev.my.id/api',
+  // baseURL: 'http://127.0.0.1:8000/api',
+  baseURL: 'https://rndev.my.id/api',
   headers: {
     'Accept': 'application/json',
     'Content-Type': 'application/json',
@@ -31,13 +31,16 @@ axiosClient.interceptors.request.use(
   }
 );
 
-// 2. RESPONSE INTERCEPTOR (Menangkap Error 401 - BARU!)
+// 2. RESPONSE INTERCEPTOR (Menangkap Error 401 - Sesi Kedaluwarsa)
 axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Gunakan && bukan || — dengan || SEMUA error akan masuk ke blok ini
+    // Hanya logout otomatis jika server mengembalikan 401 (Unauthorized / Token expired)
     if (error.response && error.response.status === 401) {
       console.warn('Sesi kedaluwarsa. Menghapus token...');
-      // 1. Cukup hapus token dari Zustand. Jangan lakukan routing di sini!
+      // Hapus state auth dari Zustand. Jangan lakukan routing di sini!
+      localStorage.clear();
       useAuthStore.getState().logout();
     }
     return Promise.reject(error);

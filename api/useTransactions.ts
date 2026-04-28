@@ -19,6 +19,7 @@ interface TransactionPayload {
   amount: number;
   type: 'income' | 'expense';
   category_id: number;
+  wallet_id: number;
   transaction_date: string;
 }
 
@@ -50,6 +51,7 @@ export const useAddTransaction = () => {
     // mutationFn adalah fungsi yang menembak ke API Laravel
     mutationFn: async (newTransaction: TransactionPayload) => {
       const response = await axiosClient.post('/transactions', newTransaction);
+      console.log("Respon: ", response);
       return response.data;
     },
     
@@ -59,6 +61,68 @@ export const useAddTransaction = () => {
       // Kita suruh TanStack untuk membuang cache 'transactions' lama
       // sehingga semua layar yang memakai useQuery(['transactions']) akan otomatis me-refresh datanya!
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    },
+  });
+};
+
+// Hook untuk MENGUBAH transaksi
+export const useUpdateTransaction = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: TransactionPayload }) => {
+      const response = await axiosClient.put(`/transactions/${id}`, data);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    },
+  });
+};
+
+// Hook untuk MENGHAPUS transaksi
+export const useDeleteTransaction = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const response = await axiosClient.delete(`/transactions/${id}`);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+    },
+  });
+};
+
+// === BUDGET HOOKS ===
+
+export interface BudgetItem {
+  id: number;
+  category_id: number;
+  category_name: string;
+  category_icon: string;
+  budget_amount: number;
+  spent: number;
+  month: string;
+}
+
+// Hook untuk mengambil daftar budget per bulan
+export const useBudgets = (month: string) => {
+  return useFetch<BudgetItem[]>(['budgets'], '/budgets', { month });
+};
+
+// Hook untuk menyimpan/update budget
+export const useSetBudget = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: { category_id: number; amount: number; month: string }) => {
+      const response = await axiosClient.post('/budgets', data);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
     },
   });
 };

@@ -1,6 +1,7 @@
 // app/register.tsx
 import { AuthAPI } from '@/api/Auth';
 import { useAuthStore } from '@/store/useAuthStore';
+import { FontAwesome6 } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
@@ -30,14 +31,9 @@ export default function RegisterScreen() {
 
     setLoading(true);
     try {
-      // Menembak API Laravel
       const response = await AuthAPI.register(name, email, password);
-        console.log("Debug Response", response);
-      // Response register kita mengembalikan Token, jadi bisa auto-login
       if (response.success) {
-        const { user, token } = response.data; // Menyesuaikan dengan format AuthController Anda
-        console.log("Debug User", user);
-        console.log("Debug Token", token);
+        const { user, token } = response.data;
         loginAction(user, token);
         Alert.alert('Berhasil', 'Akun berhasil dibuat!', [
           { text: 'Lanjut', onPress: () => router.replace('/(tabs)') }
@@ -45,22 +41,17 @@ export default function RegisterScreen() {
         router.replace('/(tabs)');
       }
     } catch (error: any) {
-      // console.log("Debug Error", error.response);
-      // Menangkap error validasi dari FormRequest Laravel (misal: email sudah dipakai)
-      
       const errorData = error.response?.data?.errors;
       let errorMessage = error.response?.data?.message || 'Gagal mendaftar.';
       
       if (errorData) {
-        // Ambil pesan error pertama dari array validasi
         const firstErrorKey = Object.keys(errorData)[0];
         errorMessage = errorData[firstErrorKey][0] as any;
-        // console.log("Debug Error", errorMessage);
       }
       setMessage(errorMessage);
-      setTimeout(()=>{
+      setTimeout(() => {
         setMessage('');
-      },5000)
+      }, 5000);
     } finally {
       setLoading(false);
     }
@@ -75,15 +66,18 @@ export default function RegisterScreen() {
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24 }}>
           
           <View className="mb-8 mt-4">
-            <Text className="text-3xl font-bold text-black mb-2">Buat Akun</Text>
+            <Text className="text-3xl font-extrabold text-gray-800 mb-2">Buat Akun</Text>
             <Text className="text-gray-500 text-base">Mulai atur keuanganmu hari ini.</Text>
           </View>
 
           {/* Form Container */}
-          <View className="bg-white rounded-2xl overflow-hidden mb-6 shadow-sm">
-            <View className="border-b border-gray-100">
+          <View className="bg-white rounded-3xl overflow-hidden mb-6 shadow-sm border border-gray-100">
+            <View className="flex-row items-center px-5 py-4 border-b border-gray-50">
+              <View className="w-10 h-10 bg-teal-50 rounded-full justify-center items-center mr-3">
+                <FontAwesome6 name="user" size={14} color="#0D9488" />
+              </View>
               <TextInput
-                className="w-full px-4 py-4 text-black text-base"
+                className="flex-1 text-gray-800 text-base"
                 placeholder="Nama Lengkap"
                 placeholderTextColor="#C7C7CC"
                 value={name}
@@ -91,9 +85,12 @@ export default function RegisterScreen() {
                 editable={!loading}
               />
             </View>
-            <View className="border-b border-gray-100">
+            <View className="flex-row items-center px-5 py-4 border-b border-gray-50">
+              <View className="w-10 h-10 bg-teal-50 rounded-full justify-center items-center mr-3">
+                <FontAwesome6 name="envelope" size={14} color="#0D9488" />
+              </View>
               <TextInput
-                className="w-full px-4 py-4 text-black text-base"
+                className="flex-1 text-gray-800 text-base"
                 placeholder="Email"
                 placeholderTextColor="#C7C7CC"
                 keyboardType="email-address"
@@ -103,9 +100,12 @@ export default function RegisterScreen() {
                 editable={!loading}
               />
             </View>
-            <View>
+            <View className="flex-row items-center px-5 py-4">
+              <View className="w-10 h-10 bg-teal-50 rounded-full justify-center items-center mr-3">
+                <FontAwesome6 name="lock" size={14} color="#0D9488" />
+              </View>
               <TextInput
-                className="w-full px-4 py-4 text-black text-base"
+                className="flex-1 text-gray-800 text-base"
                 placeholder="Kata Sandi (Minimal 8 karakter)"
                 placeholderTextColor="#C7C7CC"
                 secureTextEntry
@@ -115,24 +115,25 @@ export default function RegisterScreen() {
               />
             </View>
           </View>
-          {
-            message && (
-              <View className='flex justify-center py-4 px-2 items-center border border-red-200 bg-gray-200 rounded-xl mb-4'>
-                <Text className='text-red-400'>{message}</Text>
-              </View>
-            )
-          }
+
+          {/* Error Message */}
+          {message && (
+            <View className="flex justify-center py-3 px-4 items-center bg-red-50 rounded-2xl mb-4 border border-red-200">
+              <Text className="text-red-500 text-sm font-medium">{message}</Text>
+            </View>
+          )}
 
           {/* Primary Button */}
           <TouchableOpacity 
-            className={`w-full py-4 rounded-xl items-center flex-row justify-center ${loading ? 'bg-blue-400' : 'bg-[#007AFF]'}`}
+            className={`w-full py-4 rounded-2xl items-center flex-row justify-center ${loading ? 'bg-teal-400' : 'bg-teal-600'}`}
             onPress={handleRegister}
             disabled={loading}
+            activeOpacity={0.8}
           >
             {loading ? (
               <ActivityIndicator color="white" className="mr-2" />
             ) : null}
-            <Text className="text-white font-semibold text-lg">
+            <Text className="text-white font-bold text-lg">
               {loading ? 'Memproses...' : 'Daftar Sekarang'}
             </Text>
           </TouchableOpacity>
@@ -141,7 +142,7 @@ export default function RegisterScreen() {
           <View className="flex-row justify-center mt-8">
             <Text className="text-gray-500">Sudah punya akun? </Text>
             <TouchableOpacity onPress={() => router.back()} disabled={loading}>
-              <Text className="text-[#007AFF] font-semibold">Masuk</Text>
+              <Text className="text-teal-600 font-bold">Masuk</Text>
             </TouchableOpacity>
           </View>
 
